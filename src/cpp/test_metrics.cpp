@@ -88,6 +88,30 @@ TEST_CASE("MetricsCollector::test_supplied_references", "[metrics/test_supplied_
 }
 
 
+TEST_CASE("Metrics::median_mapq", "[metrics/median_mapq]") {
+    MetricsCollector collector;
+    Metrics metrics(&collector, "test");
+
+    SECTION("Both middle reads are in the same bin") {
+        metrics.total_reads = 4;
+        metrics.mapq_counts = {{29, 1}, {30, 2}, {31, 1}};
+        REQUIRE(metrics.median_mapq() == 30.0);
+    }
+
+    SECTION("The middle reads are in different bins") {
+        metrics.total_reads = 4;
+        metrics.mapq_counts = {{10, 1}, {20, 1}, {31, 2}};
+        REQUIRE(metrics.median_mapq() == 25.5);
+    }
+
+    SECTION("The middle read is the first in its bin") {
+        metrics.total_reads = 3;
+        metrics.mapq_counts = {{10, 1}, {20, 1}, {30, 1}};
+        REQUIRE(metrics.median_mapq() == 20.0);
+    }
+}
+
+
 TEST_CASE("Metrics::load_alignments with no excluded regions", "[metrics/load_alignments_with_no_excluded_regions]") {
     std::string name("Test collector");
     std::string alignment_file_name("SRR891275.bam");
