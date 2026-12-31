@@ -673,8 +673,8 @@ double Metrics::median_mapq() const {
     for (auto it : mapq_counts) {
 
         unsigned long long int next_mapq_index = mapq_index + it.second;
-        bool median1_here = (mapq_index <= median1 && median1 <= next_mapq_index);
-        bool median2_here = (mapq_index <= median2 && median2 <= next_mapq_index);
+        bool median1_here = (mapq_index <= median1 && median1 < next_mapq_index);
+        bool median2_here = (mapq_index <= median2 && median2 < next_mapq_index);
 
         if (median1_here) {
             median += it.first;
